@@ -24,9 +24,11 @@ npm run build
 npm run preview
 ```
 
-Der Ordner `dist/` enthält die statische Website. Dessen **Inhalt** auf den Webspace hochladen, nicht den Quellcode. Es wird kein Node.js auf dem Webserver benötigt. Die GitHub Action prüft den Build bei Push und Pull Request; eine automatische FTP-Veröffentlichung ist noch nicht eingerichtet.
+Der Ordner `dist/` enthält die statische Website. Es wird kein Node.js auf dem Webserver benötigt. Die GitHub Action prüft den Build bei Push und Pull Request. Änderungen auf `main` werden nach erfolgreichem Build automatisch veröffentlicht.
 
-Standardmäßig ist die Website für eine eigene Domain oder Subdomain (`/`) konfiguriert. Für eine Veröffentlichung unter `https://joepavw.github.io/josua/` mit `BASE_PATH=/josua/ npm run build` bauen und GitHub Pages separat einrichten. Alle internen Seiten- und Favicon-Links berücksichtigen diesen Basispfad.
+Die Website ist für `https://new.josua-rahn.com/` konfiguriert. Der Betreiber hat bestätigt, dass der FTP-Zugang direkt auf das Verzeichnis dieser Subdomain zeigt. Deshalb ist das Uploadziel `./` relativ zum FTP-Login. Ein anderer Ordner lässt sich über die Repository-Variable `FTP_SERVER_DIR` oder beim manuellen Start angeben (immer mit abschließendem `/`).
+
+Benötigte GitHub Actions Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. Die Verbindung nutzt FTPS mit strenger Zertifikatsprüfung und Port 21. Abweichende Servereinstellungen können über die Repository-Variablen `FTP_PROTOCOL` und `FTP_PORT` angegeben werden. Der Workflow lädt ausschließlich `dist/` hoch und verwendet kein vollständiges Leeren des Zielverzeichnisses. Die Datei `.josua-deploy-state.json` merkt sich die zuvor veröffentlichten Dateien.
 
 ## Aufbau
 
