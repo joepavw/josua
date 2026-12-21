@@ -1,10 +1,19 @@
-name: Astro Build
+name: Astro Build und Veröffentlichung
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      server_dir:
+        description: 'Bestätigter FTP-Zielordner für new.josua-rahn.com (mit / am Ende)'
+        required: true
+        type: string
 permissions:
   contents: read
+concurrency:
+  group: josua-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,3 +28,48 @@ jobs:
         with:
           name: josua-website
           path: dist/
+      - name: Veröffentlichungsstatus
+        if: github.event_name == 'push' && vars.FTP_SERVER_DIR == ''
+        run: echo "Build erfolgreich. Für den Upload zuerst FTP_SERVER_DIR als Repository-Variable setzen oder den Workflow manuell mit bestätigtem Zielordner starten." >> "$GITHUB_STEP_SUMMARY"
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (vars.FTP_SERVER_DIR != '' || inputs.server_dir != '')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gebaute Website herunterladen
+        uses: actions/download-artifact@v4
+        with:
+          name: josua-website
+          path: dist/
+      - name: Einstellungen prüfen
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ inputs.server_dir || vars.FTP_SERVER_DIR }}
+        shell: bash
+        run: |
+          for setting in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_SERVER_DIR; do
+            if [ -z "${!setting}" ]; then
+              echo "::error::Die Einstellung $setting fehlt."
+              exit 1
+            fi
+          done
+          if [[ "$FTP_SERVER_DIR" != */ ]]; then
+            echo "::error::FTP_SERVER_DIR muss mit / enden."
+            exit 1
+          fi
+      - name: Auf new.josua-rahn.com veröffentlichen
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || '21' }}
+          local-dir: ./dist/
+          server-dir: ${{ inputs.server_dir || vars.FTP_SERVER_DIR }}
+          state-name: .josua-deploy-state.json
+          dangerous-clean-slate: false
+          security: strict
+          log-level: minimal
