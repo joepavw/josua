@@ -7,7 +7,8 @@ on:
     inputs:
       server_dir:
         description: 'Bestätigter FTP-Zielordner für new.josua-rahn.com (mit / am Ende)'
-        required: true
+        required: false
+        default: './'
         type: string
 permissions:
   contents: read
@@ -28,12 +29,9 @@ jobs:
         with:
           name: josua-website
           path: dist/
-      - name: Veröffentlichungsstatus
-        if: github.event_name == 'push' && vars.FTP_SERVER_DIR == ''
-        run: echo "Build erfolgreich. Für den Upload zuerst FTP_SERVER_DIR als Repository-Variable setzen oder den Workflow manuell mit bestätigtem Zielordner starten." >> "$GITHUB_STEP_SUMMARY"
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (vars.FTP_SERVER_DIR != '' || inputs.server_dir != '')
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Gebaute Website herunterladen
@@ -46,7 +44,7 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_SERVER_DIR: ${{ inputs.server_dir || vars.FTP_SERVER_DIR }}
+          FTP_SERVER_DIR: ${{ inputs.server_dir || vars.FTP_SERVER_DIR || './' }}
         shell: bash
         run: |
           for setting in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_SERVER_DIR; do
@@ -68,7 +66,7 @@ jobs:
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           port: ${{ vars.FTP_PORT || '21' }}
           local-dir: ./dist/
-          server-dir: ${{ inputs.server_dir || vars.FTP_SERVER_DIR }}
+          server-dir: ${{ inputs.server_dir || vars.FTP_SERVER_DIR || './' }}
           state-name: .josua-deploy-state.json
           dangerous-clean-slate: false
           security: strict
