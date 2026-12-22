@@ -1,6 +1,6 @@
 # Josua Rahn · Astro-Website
 
-Responsive persönliche Website mit Astro, TypeScript und eigenem CSS. Creme, Waldgrün und geometrische Illustrationen, ohne externe Schriftarten, Tracking oder clientseitiges JavaScript.
+Responsive persönliche Website mit Astro, TypeScript und eigenem CSS. Helle Gestaltung mit Porträt und Projektbildern, ohne extern geladene Schriftarten, Tracking oder clientseitiges JavaScript.
 
 ## Lokal starten
 
@@ -13,7 +13,7 @@ npm run dev
 
 ## Inhalte anpassen
 
-Name, Texte, Interessen, Projekte und E-Mail stehen in `src/data/site.ts`. Die Inhalte sind ausdrücklich Beispiele, keine bestätigte Biografie. Sobald `email` ausgefüllt ist, erscheint ein funktionierender E-Mail-Link statt des Kontaktplatzhalters.
+Titel und Beschreibung stehen in `src/data/site.ts`, Texte, Projekte und Kontakt der Startseite in `src/pages/index.astro`, Bilder in `public/img/`, Schriften in `public/fonts/`.
 
 Vor der öffentlichen Nutzung die tatsächlichen Betreiber- und Datenschutzangaben in `src/pages/impressum.astro` und `src/pages/datenschutz.astro` ergänzen. Anschließend `isTemplate` auf `false` setzen, um die Hinweise und `noindex, nofollow` zu entfernen.
 
